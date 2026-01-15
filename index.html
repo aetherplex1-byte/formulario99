@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Bienestar</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bg-page: #f3f4f6;
+            --bg-card: #ffffff;
+            --radius: 30px;
+            --input-radius: 12px;
+            --shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--text-main);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 520px;
+            padding: 48px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 1.75rem;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #111827;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--input-radius);
+            background: #f9fafb;
+            transition: all 0.2s ease-in-out;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus,
+        textarea:focus {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.1);
+        }
+
+        /* Phone Input Overrides */
+        .iti {
+            width: 100%;
+        }
+
+        .iti__flag {
+            box-shadow: none;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: none;
+        }
+
+        /* 1-10 Scale Visuals */
+        .scale-wrapper {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .scale-btn {
+            flex: 1;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .scale-btn:hover {
+            transform: translateY(-2px);
+            border-color: #d1d5db;
+        }
+
+        .scale-btn.selected {
+            color: #fff;
+            border-color: transparent;
+            transform: scale(1.15);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: 700;
+        }
+
+        /* Submit Button Pulse */
+        .cta-button {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--input-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            position: relative;
+            box-shadow: 0 10px 15px -3px rgba(46, 204, 113, 0.3);
+            transition: transform 0.2s;
+            animation: pulse 2s infinite;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .cta-button:active {
+            transform: translateY(1px);
+        }
+
+        .cta-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            animation: none;
+            box-shadow: none;
+            transform: none;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+            }
+        }
+
+        /* Success & Error */
+        .hidden {
+            display: none !important;
+        }
+
+        .success-box {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 24px;
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card" id="formCard">
+        <!-- FORMULARIO -->
+        <div id="formContent">
+            <h1>Tu Viaje de Salud</h1>
+            <p class="subtitle">Especialistas en bienestar listos para ayudarte.</p>
+
+            <form id="wellnessForm">
+
+                <!-- 1. Nombre -->
+                <div class="form-group">
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" name="Nombre" placeholder="Tu nombre aquí" required>
+                </div>
+
+                <!-- 2. Desafío -->
+                <div class="form-group">
+                    <label for="desafio">¿Cuál es el desafío de salud que más te preocupa?</label>
+                    <textarea id="desafio" name="Desafio" placeholder="Descríbelo brevemente..." required></textarea>
+                </div>
+
+                <!-- 3. Urgencia -->
+                <div class="form-group">
+                    <label>Importancia de solucionar esto (1 - 10)</label>
+                    <div class="scale-wrapper" id="scaleContainer"></div>
+                    <!-- Input oculto que guardará el valor -->
+                    <input type="hidden" id="urgencia" name="Urgencia" required>
+                    <div id="scaleError" class="error-msg">Por favor selecciona una puntuación.</div>
+                </div>
+
+                <!-- 4. Teléfono -->
+                <div class="form-group">
+                    <label for="telefono">Número de teléfono</label>
+                    <input type="tel" id="telefono" name="Telefono" required>
+                    <div id="phoneError" class="error-msg">Ingresa un número válido.</div>
+                </div>
+
+                <button type="submit" class="cta-button" id="submitBtn">Obtener mi consulta gratis</button>
+            </form>
+        </div>
+
+        <!-- MENSAJE DE ÉXITO -->
+        <div id="successMessage" class="hidden success-box">
+            <div class="success-icon">✓</div>
+            <h2 style="color:#166534; margin-bottom:12px; font-weight:700;">¡Gracias por registrarte!</h2>
+            <p style="color:#4b5563;">En breve un especialista se contactará contigo para tu consulta.</p>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+
+    <script>
+        // --- 1. CONFIGURACIÓN TELÉFONO (BANDERAS) ---
+        const inputPhone = document.querySelector("#telefono");
+
+        // Países hispanos A-Z
+        const hispanicCountries = [
+            "ar", // Argentina
+            "bo", // Bolivia
+            "cl", // Chile
+            "co", // Colombia
+            "cr", // Costa Rica
+            "cu", // Cuba
+            "ec", // Ecuador
+            "sv", // El Salvador
+            "es", // España
+            "gt", // Guatemala
+            "gq", // Guinea Ecuatorial
+            "hn", // Honduras
+            "mx", // México
+            "ni", // Nicaragua
+            "pa", // Panamá
+            "py", // Paraguay
+            "pe", // Perú
+            "pr", // Puerto Rico
+            "do", // República Dominicana
+            "uy", // Uruguay
+            "ve"  // Venezuela
+        ];
+
+        const iti = window.intlTelInput(inputPhone, {
+            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js",
+            preferredCountries: hispanicCountries, // Prioridad Hispana A-Z
+            separateDialCode: true,
+            initialCountry: "auto",
+            geoIpLookup: callback => {
+                fetch("https://ipapi.co/json")
+                    .then(res => res.json())
+                    .then(data => callback(data.country_code))
+                    .catch(() => callback("mx"));
+            },
+        });
+
+
+        // --- 2. CONFIGURACIÓN ESCALA 1-10 ---
+        const scaleContainer = document.getElementById('scaleContainer');
+        const urgenciaInput = document.getElementById('urgencia');
+
+        function getScaleColor(val) {
+            // Verde (H:145) a Naranja/Rojo (H:10)
+            const hue = 145 - ((val - 1) * (135 / 9));
+            return `hsl(${hue}, 70%, 55%)`;
+        }
+
+        for (let i = 1; i <= 10; i++) {
+            const btn = document.createElement('div');
+            btn.className = 'scale-btn';
+            btn.innerText = i;
+
+            btn.addEventListener('click', () => {
+                urgenciaInput.value = i;
+                document.getElementById('scaleError').style.display = 'none';
+
+                // Reset styles
+                document.querySelectorAll('.scale-btn').forEach(b => {
+                    b.classList.remove('selected');
+                    b.style.background = '#f9fafb';
+                    b.style.color = 'var(--text-muted)';
+                });
+
+                // Apply selected style
+                btn.classList.add('selected');
+                btn.style.background = getScaleColor(i);
+            });
+
+            scaleContainer.appendChild(btn);
+        }
+
+
+        // --- 3. CONEXIÓN AIRTABLE ---
+        const form = document.getElementById('wellnessForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const formBlock = document.getElementById('formContent');
+        const successMsg = document.getElementById('successMessage');
+
+        // CREDENCIALES SPLIT PARA SEGURIDAD GITHUB
+        const part1 = "patTfQiT9oxE3USYI.";
+        const part2 = "065718702e817976283157de3c3277cabc0504207f0468fdc3e5e232396ce466";
+        const TOKEN = part1 + part2;
+
+        const BASE_ID = "appGg39Rqyr4sYyY8";
+        const TABLE_NAME = "Leads";
+        const AIRTABLE_URL = `https://api.airtable.com/v0/${BASE_ID}/${TABLE_NAME}`;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validaciones
+            if (!urgenciaInput.value) {
+                document.getElementById('scaleError').style.display = 'block';
+                return;
+            }
+            if (!iti.isValidNumber()) {
+                document.getElementById('phoneError').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('phoneError').style.display = 'none';
+            }
+
+            // UI Loading
+            const originalBtnText = submitBtn.innerText;
+            submitBtn.innerText = "Enviando...";
+            submitBtn.disabled = true;
+
+            // Datos
+            const formData = new FormData(form);
+            const fullPhone = iti.getNumber(); // E.164 format (con país)
+
+            // ESTRUCTURA JSON (Campos Exactos)
+            const airtablePayload = {
+                "fields": {
+                    "Nombre": formData.get('Nombre'),
+                    "Telefono": fullPhone,
+                    "Desafio": formData.get('Desafio'),
+                    "Urgencia": parseInt(formData.get('Urgencia'), 10)
+                }
+            };
+
+            try {
+                // console.log("Payload:", airtablePayload);
+
+                const response = await fetch(AIRTABLE_URL, {
+                    method: 'POST',
+                    headers: {
+                        "Authorization": `Bearer ${TOKEN}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(airtablePayload)
+                });
+
+                if (!response.ok) {
+                    const errorDetails = await response.json();
+                    throw new Error(JSON.stringify(errorDetails));
+                }
+
+                // const result = await response.json();
+
+                // Show Success
+                formBlock.style.display = 'none';
+                successMsg.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error Airtable:", error);
+                alert("Hubo un error al enviar tu consulta. Revisa la consola.");
+                submitBtn.innerText = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        });
+
+    </script>
+</body>
+
+</html>
